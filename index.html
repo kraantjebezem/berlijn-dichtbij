@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl" data-stijl="6"><head><meta charset="utf-8">
 <title>Tipgeber</title>
-<meta name="claude:search" content="Nederlandstalige stadsgids voor Berlijn met ruim 340 korte verhalen en tips. Toont tegels op volgorde van afstand, met een versleepbare kaart vol gekleurde pinnen per categorie. Je filtert op lokaal of hotspot, zoekt en bewaart plekken met een hartje. Bauhaus-stijl. Reisgids, GPS-gids, wandelkaart.">
+<meta name="claude:search" content="Nederlandstalige stadsgids voor Berlijn met bijna 400 korte verhalen en tips. Toont tegels op volgorde van afstand, met een versleepbare kaart vol gekleurde pinnen per categorie. Je filtert op lokaal of hotspot, zoekt en bewaart plekken met een hartje. Bauhaus-stijl. Reisgids, GPS-gids, wandelkaart.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icoon.png">
@@ -94,7 +94,7 @@ input{background:var(--card);border:2px solid var(--line);border-radius:var(--kn
 <div id="filter" role="group" aria-label="Filter"></div>
 <main>
 <p id="status" role="status"></p>
-<section id="v-tips"><div class="lijst"><h2 id="bij">Tips laden</h2><input id="zoek" type="search" placeholder="Zoek een plek, gerecht of jaartal" aria-label="Zoek"><div id="lijst"></div>
+<section id="v-tips"><div class="lijst"><h2 id="bij">Tips laden</h2><input id="zoek" type="search" placeholder="Zoek een plek, gerecht of jaartal" aria-label="Zoek"><div id="lijst"></div><p id="versie" style="font-size:.85rem;margin:24px 0 8px"></p>
 <p class="klein">Rond is lokaal, vierkant is een bekende hotspot. Afstanden zijn hemelsbreed en GPS werkt alleen als de app open op je scherm staat. Openingstijden, foto's en reviews vind je per tip via Google Maps. Check ze voor je gaat. Kaartgegevens: © OpenStreetMap-bijdragers en Overture Maps Foundation.</p></div></section>
 <section id="v-kaart" hidden><div id="map"></div><button id="hier">Mijn plek</button><div id="kaartje" hidden></div></section>
 <section id="v-bewaard" hidden><div class="lijst"><h2>Bewaard</h2><div id="bewaard"></div></div></section>
@@ -195,7 +195,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(uit&
  else if(b.id=="toon"){aantal+=30;tekenLijst()}
  else if(b.id=="dicht")kies(null)});
 knoppen();
-fetch("tips.json").then(r=>r.json()).then(j=>{const n=new Date(),v=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,0)}-${String(n.getDate()).padStart(2,0)}`;T=j.filter(t=>!t.tot||t.tot>=v);alles();live()}).catch(()=>status("De tips laden lukt niet. Controleer je verbinding en open de app opnieuw."));
+fetch("tips.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{$("versie").textContent=`Versie 27 december, 13:50. ${j.length} tips.`;const n=new Date(),v=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,0)}-${String(n.getDate()).padStart(2,0)}`;T=j.filter(t=>!t.tot||t.tot>=v);alles();live()}).catch(()=>status("De tips laden lukt niet. Controleer je verbinding en open de app opnieuw."));
 if(location.hostname.endsWith("github.io"))navigator.serviceWorker?.register("sw.js").catch(()=>{});
 }
 </script></body></html>
