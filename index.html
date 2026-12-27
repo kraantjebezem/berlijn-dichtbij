@@ -118,7 +118,7 @@ const fmt=d=>d<975?Math.max(5,Math.round(d/10)*10)+" m":d<20000?(d/1000).toFixed
 const past=t=>(soort=="A"||t.t==soort)&&(!cats.size||cats.has(t.c));
 const buurt=()=>T.filter(past).map(af).sort((a,b)=>a.d-b.d);
 const route=t=>`https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lon}&travelmode=walking`;
-const links=t=>`<a class="a rev" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.g)}">★ Reviews en openingstijden</a>${/^https?:\/\//.test(t.w||"")?`<a class="a" target="_blank" rel="noopener noreferrer" href="${esc(t.w)}">Website</a>`:""}<a class="a" target="_blank" rel="noopener" href="${route(t)}">Route</a>`,bron=t=>t.b?` <span style="opacity:.8">Getipt door: ${esc(t.b)}.</span>`:"";
+const links=t=>`<a class="a rev" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.g)}">★ Reviews en openingstijden</a>${/^https?:\/\//.test(t.w||"")?`<a class="a" target="_blank" rel="noopener noreferrer" href="${esc(t.w)}">Website</a>`:""}${t.s?`<a class="a" target="_blank" rel="noopener noreferrer" href="${esc(t.s[1])}">${esc(t.s[0])}</a>`:""}<a class="a" target="_blank" rel="noopener" href="${route(t)}">Route</a>`,bron=t=>t.b?` <span style="opacity:.8">Getipt door: ${esc(t.b)}.</span>`:"";
 const hk=t=>`<button data-hart="${esc(t.id)}" aria-pressed="${hart.has(t.id)}">${ic(hart.has(t.id)?"hart":"hartl")}${hart.has(t.id)?"Bewaard":"Bewaar"}</button>`;
 const rij=t=>`<button class="tegel" data-tip="${esc(t.id)}" style="${kl(t)}"><span class="beeld">${t.f?`<img src="foto/${esc(t.f.s)}" alt="" loading="lazy"><span class="srt ${t.t}">${ic(t.c)}</span>`:ic(t.c)}<em>${fmt(t.d)}</em></span><span class="tekst"><b>${esc(t.n)}</b><small>${t.j?esc(t.j)+". ":""}${esc(t.k)}</small></span></button>`;
 const foto=t=>t.f?`<figure class="foto"><img src="foto/${esc(t.f.s)}" alt="${esc(t.n)}"><figcaption>Foto: ${esc(t.f.d)}, <a target="_blank" rel="noopener" href="${esc(t.f.p)}">${esc(t.f.l)}</a>, bijgesneden</figcaption></figure>`:"";
@@ -195,7 +195,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(uit&
  else if(b.id=="toon"){aantal+=30;tekenLijst()}
  else if(b.id=="dicht")kies(null)});
 knoppen();
-fetch("tips.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{$("versie").textContent=`Versie 27 december, 13:50. ${j.length} tips.`;const n=new Date(),v=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,0)}-${String(n.getDate()).padStart(2,0)}`;T=j.filter(t=>!t.tot||t.tot>=v);alles();live()}).catch(()=>status("De tips laden lukt niet. Controleer je verbinding en open de app opnieuw."));
+fetch("tips.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{$("versie").textContent=`Versie 27 december, 14:00. ${j.length} tips.`;const n=new Date(),v=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,0)}-${String(n.getDate()).padStart(2,0)}`;T=j.filter(t=>!t.tot||t.tot>=v);alles();live()}).catch(()=>status("De tips laden lukt niet. Controleer je verbinding en open de app opnieuw."));
 if(location.hostname.endsWith("github.io"))navigator.serviceWorker?.register("sw.js").catch(()=>{});
 }
 </script></body></html>
