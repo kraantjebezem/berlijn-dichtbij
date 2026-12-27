@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Berlijn dichtbij</title>
+<meta name="claude:search" content="Nederlandstalige stadsgids voor Berlijn met ruim 200 korte verhalen en tips. Toont tegels op volgorde van afstand, met een versleepbare kaart vol gekleurde pinnen per categorie. Je filtert op lokaal of hotspot, zoekt en bewaart plekken met een hartje. Grafische posterstijl. Reisgids, GPS-gids, wandelkaart.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd800">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icoon.png">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+@font-face{font-family:B;src:url(barlow-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:B;src:url(barlow-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:BC;src:url(barlow-condensed-latin-800-normal.woff2);font-weight:800}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191814);--ink:light-dark(#17150f,#f7f3e6);--soft:light-dark(#5f5b50,#bab3a1);--line:light-dark(#d9d6cc,#413e35);--y:#ffd800;--k:#17150f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 B,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:BC,"Arial Narrow",Arial,sans-serif;font-weight:800;margin:0;line-height:1}
+button,input,.a{font:600 16px B,Arial,sans-serif;color:inherit;min-height:44px;border:0;background:none;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+svg.i{width:20px;height:20px;fill:currentColor;flex:none}
+header{background:var(--y);color:var(--k);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px}
+h1{font-size:28px}[hidden]{display:none!important}
+#status{position:absolute;left:12px;right:12px;top:12px;z-index:700;background:var(--k);color:#fff;border:2px solid var(--y);margin:0 auto;max-width:480px;padding:10px 14px;font-size:15px;line-height:1.3}#status:empty{display:none}
+#filter{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;border-bottom:1px solid var(--line);scrollbar-width:none;flex:none}
+#filter button{flex:none;border:2px solid var(--line);font-size:15px;padding:0 11px}
+#filter button[aria-pressed=true]{background:var(--c,var(--ink));color:var(--t,var(--bg));border-color:var(--c,var(--ink))}
+#filter hr{flex:none;width:2px;height:28px;margin:8px 4px;border:0;background:var(--line)}
+main{flex:1;position:relative;overflow:hidden}
+section{position:absolute;inset:0;overflow-y:auto}section[hidden]{display:none}
+.tag{font-weight:600;font-size:16px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.lijst{max-width:712px;margin:auto;padding:22px 16px 30px}.lijst h2{font-size:30px}
+input{width:100%;border:2px solid var(--ink);margin:12px 0 4px;font-weight:400;cursor:text;justify-content:start}
+.tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-top:14px}
+.tegel{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0;background:var(--c);color:var(--t);text-align:left;overflow:hidden;font-weight:400}
+.beeld{height:112px;position:relative;overflow:hidden;background:color-mix(in srgb,var(--c) 78%,var(--t));flex:none}
+.beeld img{width:100%;height:100%;object-fit:cover;display:block}.beeld>svg{position:absolute;right:-12px;bottom:-22px;width:125px;height:125px;opacity:.55}
+.beeld em{position:absolute;left:0;bottom:0;background:var(--c);color:var(--t);font:600 14px/1 B,Arial,sans-serif;padding:7px 9px 5px 12px}
+.beeld .srt{position:absolute;right:8px;top:8px;width:30px;height:30px;display:grid;place-items:center;background:var(--c);color:var(--t);border:2px solid #fff}.srt.L{border-radius:50%}.srt svg{width:16px;height:16px}
+.tekst{padding:9px 12px 14px;display:block}.tekst b{font:800 23px/1 BC,"Arial Narrow",Arial,sans-serif;display:block;overflow-wrap:break-word;hyphens:auto}.tekst small{font-size:15px;line-height:1.3;display:block;margin-top:5px}
+.foto{margin:0;position:relative}.foto img{display:block;width:100%;height:min(46vw,270px);object-fit:cover}.foto figcaption{font-size:13px;line-height:1.3;padding:5px 16px;background:var(--c);color:var(--t)}.foto a{color:inherit}
+#kaartje .foto{margin:-14px -16px 10px}#kaartje .foto img{height:150px}#kaartje .x{background:var(--c);z-index:1}
+.klein{font-size:15px;color:var(--soft)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--k);color:#fff;flex:none}
+nav button{min-height:56px;flex-direction:column;gap:2px;font-size:14px}nav button[aria-current=page]{background:var(--y);color:var(--k)}
+#map{position:absolute;inset:0;background:light-dark(#f3f1ea,#24231f);font:inherit;z-index:0}
+.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;font-size:22px!important;background:var(--bg)!important;color:var(--ink)!important}
+.leaflet-container a.a{color:inherit}
+.pin i{display:grid;place-items:center;width:100%;height:100%;background:var(--c);color:var(--t);border:2px solid #fff;box-shadow:0 0 0 1px #17150f}.pin.L i{border-radius:50%}.pin svg{width:17px;height:17px;fill:currentColor}
+.ver .pin svg{display:none}.ver .pin i{transform:scale(.5)}
+.pin.op{z-index:999!important}.pin.op i{outline:4px solid var(--k);transform:scale(1.25)}
+.pin.near i{box-shadow:0 0 0 7px #ffd800,0 0 0 10px #17150f;transform:scale(1.1)}
+.ik{background:#1473e6;border:4px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #1473e6,0 2px 6px #0008}
+#hier{position:absolute;right:10px;top:10px;z-index:500;background:var(--bg);border:2px solid var(--ink)}
+#kaartje{position:absolute;left:0;right:0;bottom:0;z-index:600;background:var(--c);color:var(--t);padding:14px 16px 16px;max-height:72%;overflow:auto}
+#kaartje h2{font-size:30px;padding-right:44px}#kaartje p{margin:6px 0 0}#kaartje .x{position:absolute;right:6px;top:6px;font-size:26px;padding:0;width:44px}
+#kaartje .row{margin-top:12px}#kaartje .row>*{border:2px solid currentColor;font-size:15px;padding:0 11px}
+#kaartje .rev{flex:1 0 100%;order:-1;background:var(--t);color:var(--c)!important;border-color:var(--t)}
+@media(prefers-reduced-motion:no-preference){.pin.near i{animation:n 1.4s infinite alternate}@keyframes n{to{box-shadow:0 0 0 13px #ffd800,0 0 0 16px #17150f}}}
+</style></head><body>
+<header id="kop"><h1>Berlijn dichtbij</h1></header>
+<div id="filter" role="group" aria-label="Filter"></div>
+<main>
+<p id="status" role="status"></p>
+<section id="v-tips"><div class="lijst"><h2 id="bij">Tips laden</h2><input id="zoek" type="search" placeholder="Zoek een plek, gerecht of jaartal" aria-label="Zoek"><div id="lijst"></div>
+<p class="klein">Rond is lokaal, vierkant is een bekende hotspot. Afstanden zijn hemelsbreed en GPS werkt alleen als de app open op je scherm staat. Openingstijden, foto's en reviews vind je per tip via Google Maps. Check ze voor je gaat. Kaartgegevens: © OpenStreetMap-bijdragers en Overture Maps Foundation.</p></div></section>
+<section id="v-kaart" hidden><div id="map"></div><button id="hier">Mijn plek</button><div id="kaartje" hidden></div></section>
+<section id="v-bewaard" hidden><div class="lijst"><h2>Bewaard</h2><div id="bewaard"></div></div></section>
+</main>
+<nav><button data-v="tips"></button><button data-v="kaart"></button><button data-v="bewaard"></button></nav>
+<script src="leaflet.js"></script>
+<script>
+{
+const C={e:["Eten","#d90429","#fff"],k:["Koffie","#80431b","#fff"],b:["Bars en livemuziek","#6a2794","#fff"],n:["Clubs","#c9f31d","#17150f"],m:["Kerstmarkten","#f47b20","#17150f"],c:["Cultuur","#0057b8","#fff"],h:["Geschiedenis","#17150f","#ffd800"],u:["Buiten en baden","#007a3d","#fff"],w:["Winkels en markten","#ff94bd","#17150f"]};
+const I={n:"M9 3v11.200A4.500 4.500 0 1 0 12 18.500V8.500l7-1.600v5.300a4.500 4.500 0 1 0 3 4.300V0z",m:"M12 0l1.600 3.400 3.600.4-2.700 2.500.6 1.200L19 13h-2.600l4.100 6H13.500v4h-3v-4h-7l4.100-6H5l3.900-5.500.6-1.200-2.700-2.500 3.600-.4z",e:"M5 2v7a3 3 0 0 0 2 2.8V22h3V11.800a3 3 0 0 0 2-2.800V2h-2v6H9.500V2h-2v6H7V2zM15 2v20h3v-8h2V7c0-3-2-5-5-5z",k:"M3 7h14v2h2a3 3 0 0 1 0 8h-2.600A6 6 0 0 1 11 20H9a6 6 0 0 1-6-6zm14 4v4h2a2 2 0 0 0 0-4zM6 2h2v3H6zm5 0h2v3h-2z",b:"M2 3h20l-8.500 10v6H18v2H6v-2h4.500v-6zM6.500 5l2 2.500h7l2-2.500z",c:"M12 1 1 7v2h22V7zM3 11h3v7H3zm5 0h3v7H8zm5 0h3v7h-3zm5 0h3v7h-3zM1 20h22v3H1z",h:"M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1.300 2v7l5 3.500 1.500-2-3.700-2.600V6z",u:"M12 1a6 6 0 0 0-5.800 7.500A5 5 0 0 0 7 18h3.500v5h3v-5H17a5 5 0 0 0 .8-9.500A6 6 0 0 0 12 1z",w:"M7 7a5 5 0 0 1 10 0h4l1 15H2L3 7zm2.500 0h5a2.500 2.500 0 0 0-5 0z",
+hart:"M12 21 3.500 12.500a5.500 5.500 0 0 1 8.500-7 5.500 5.500 0 0 1 8.500 7z",hartl:"M12 21 3.500 12.500a5.500 5.500 0 0 1 8.500-7 5.500 5.500 0 0 1 8.500 7zm0-2.900 7-7a3.500 3.500 0 0 0-5.800-3.800L12 8.700l-1.200-1.400A3.500 3.500 0 0 0 5 11.100z",tips:"M3 3h18v14H12l-5 5v-5H3z",kaart:"M12 1a8 8 0 0 0-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 0 0-8-8zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"};
+const ic=(n,k="i")=>`<svg class="${k}" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${I[n]}"/></svg>`;
+const $=i=>document.getElementById(i),lees=(k,d)=>{try{return JSON.parse(localStorage.getItem("bd-"+k))??d}catch{return d}},zet=(k,v)=>{try{localStorage.setItem("bd-"+k,JSON.stringify(v))}catch{}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),kl=t=>`--c:${C[t.c][1]};--t:${C[t.c][2]}`;
+let T=[],K=null,hart=new Set(lees("hart",[])),soort=lees("soort","A"),cats=new Set(lees("cats",[])),view="tips",aantal=16;
+let pos={lat:52.5362,lon:13.39413,sim:"Tunnel 57"},watch=null,lock=null,map=null,ik=null,cirkel=null,pins={},gekozen=null,volg=false;
+const R=Math.PI/180,af=t=>{const x=(t.lon-pos.lon)*R*Math.cos((t.lat+pos.lat)/2*R),y=(t.lat-pos.lat)*R;return{...t,d:Math.hypot(x,y)*6371000,r:["noord","noordoost","oost","zuidoost","zuid","zuidwest","west","noordwest"][Math.round((Math.atan2(x,y)/R+360)/45)%8]}};
+const fmt=d=>d<975?Math.max(5,Math.round(d/10)*10)+" m":d<20000?(d/1000).toFixed(1).replace(".",",")+" km":Math.round(d/1000)+" km";
+const past=t=>(soort=="A"||t.t==soort)&&(!cats.size||cats.has(t.c));
+const buurt=()=>T.filter(past).map(af).sort((a,b)=>a.d-b.d);
+const route=t=>`https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lon}&travelmode=walking`;
+const links=t=>`<a class="a rev" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.g)}">★ Bekijk Google-reviews</a>${/^https?:\/\//.test(t.w||"")?`<a class="a" target="_blank" rel="noopener noreferrer" href="${esc(t.w)}">Website</a>`:""}<a class="a" target="_blank" rel="noopener" href="${route(t)}">Route</a>`,bron=t=>t.b?` <span style="opacity:.8">Getipt door: ${esc(t.b)}.</span>`:"";
+const hk=t=>`<button data-hart="${esc(t.id)}" aria-pressed="${hart.has(t.id)}">${ic(hart.has(t.id)?"hart":"hartl")}${hart.has(t.id)?"Bewaard":"Bewaar"}</button>`;
+const rij=t=>`<button class="tegel" data-tip="${esc(t.id)}" style="${kl(t)}"><span class="beeld">${t.f?`<img src="foto/${esc(t.f.s)}" alt="" loading="lazy"><span class="srt ${t.t}">${ic(t.c)}</span>`:ic(t.c)}<em>${fmt(t.d)}</em></span><span class="tekst"><b>${esc(t.n)}</b><small>${t.j?esc(t.j)+". ":""}${esc(t.k)}</small></span></button>`;
+const foto=t=>t.f?`<figure class="foto"><img src="foto/${esc(t.f.s)}" alt="${esc(t.n)}"><figcaption>Foto: ${esc(t.f.d)}, <a target="_blank" rel="noopener" href="${esc(t.f.p)}">${esc(t.f.l)}</a>, bijgesneden</figcaption></figure>`:"";
+const soortnaam=t=>(t.t=="L"?"Lokaal":"Hotspot")+", "+C[t.c][0].toLowerCase();
+function tekenFilter(){
+ $("filter").innerHTML=[["A","Alles"],["L","Lokaal"],["H","Hotspots"]].map(([k,n])=>`<button data-s="${k}" aria-pressed="${soort==k}">${n}</button>`).join("")+"<hr>"+Object.entries(C).map(([k,[n,c,t]])=>`<button data-c="${k}" style="--c:${c};--t:${t}" aria-pressed="${cats.has(k)}">${ic(k)}${n}</button>`).join("");
+}
+function tekenLijst(b=buurt()){
+ $("bij").textContent=pos.sim?"Dichtbij "+pos.sim:inStad()?"Dichtbij jou":"Tips in Berlijn";
+ const q=$("zoek").value.trim().toLowerCase(),r=q?T.map(af).sort((a,b)=>a.d-b.d).filter(t=>[t.n,t.k,t.m,t.j,t.g,C[t.c][0]].join(" ").toLowerCase().includes(q)):b;
+ $("lijst").innerHTML=(r.length?`<div class="tegels">${r.slice(0,aantal).map(rij).join("")}</div>`:`<p>${q?"Niets gevonden.":"Geen tips met dit filter. Zet een categorie uit."}</p>`)+(r.length>aantal?`<div class="row"><button id="toon" style="border:2px solid">Toon meer (nog ${r.length-aantal})</button></div>`:"")}
+function tekenBewaard(){const b=T.filter(t=>hart.has(t.id)).map(af).sort((a,b)=>a.d-b.d);$("bewaard").innerHTML=b.length?`<div class="tegels">${b.map(rij).join("")}</div>`:"<p>Nog niets bewaard. Tik bij een tip op het hartje, dan staat hij hier op volgorde van afstand.</p>";knoppen()}
+function knoppen(){document.querySelectorAll("nav button").forEach(k=>{const v=k.dataset.v;k.innerHTML=ic(v=="bewaard"?"hart":v)+({tips:"Tips",kaart:"Kaart",bewaard:"Bewaard"+(hart.size?` (${hart.size})`:"")})[v];v==view?k.setAttribute("aria-current","page"):k.removeAttribute("aria-current")})}
+function alles(){tekenLijst();tekenBewaard();if(map)werkPins()}
+function toon(v){view=v;for(const x of["tips","kaart","bewaard"])$("v-"+x).hidden=x!=v;$("filter").hidden=v=="bewaard";$("kop").hidden=v=="kaart";if(v=="kaart")startKaart();if(v=="bewaard")tekenBewaard();knoppen()}
+/* kaart: eigen tekening uit kaart.json, geen externe kaartdienst */
+const px=(lon,lat)=>{const s=Math.sin(lat*R);return[256*(lon/360+.5),256*(.5-Math.log((1+s)/(1-s))/(4*Math.PI))]};
+function pak(a){let x=0,y=0,q=[],b=[1e9,1e9,-1e9,-1e9];for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];const p=px(K.x+x/1e5,K.y+y/1e5);q.push(p);b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])}return{q,b}}
+const meet=document.createElement("canvas").getContext("2d"),labels={};
+function maakLabels(z){
+ if(labels[z])return labels[z];const s=2**z,o=[],vak=new Map(),vrij=(x,y,r)=>{const cx=Math.floor(x/120),cy=Math.floor(y/120);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of vak.get((cx+i)+","+(cy+j))||[])if(Math.hypot(p[0]-x,p[1]-y)<p[2]+r)return false;const k=cx+","+cy;vak.has(k)||vak.set(k,[]);vak.get(k).push([x,y,r]);return true};
+ if(z>=13)for(const[n,x,y,m]of K.pn){const p=px(x,y),w=Math.sqrt(m)/(156543*.608/s);if(w<70)continue;if(vrij(p[0]*s,p[1]*s,45))o.push({n,x:p[0]*s,y:p[1]*s,h:0,park:1})}
+ const max=z<14?1:z<15?2:z<16?3:5;meet.font="600 13px B,Arial";
+ for(const w of K.w){if(!w.n||w.k>max)continue;const q=w.q;let len=0;for(let i=1;i<q.length;i++)len+=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1])*s;const b=meet.measureText(w.n).width;if(len<b*1.05)continue;let m=len/2,i=1;for(;i<q.length;i++){const d=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1])*s;if(m<=d)break;m-=d}i=Math.min(i,q.length-1);
+  const a=q[i-1],c=q[i],d=Math.hypot(c[0]-a[0],c[1]-a[1])*s||1,x=a[0]*s+(c[0]-a[0])*s*m/d,y=a[1]*s+(c[1]-a[1])*s*m/d;let h=Math.atan2(c[1]-a[1],c[0]-a[0]);if(h>Math.PI/2)h-=Math.PI;if(h<-Math.PI/2)h+=Math.PI;if(vrij(x,y,Math.max(26,b/2.4)))o.push({n:w.n,x,y,h})}
+ return labels[z]=o}
+const donker=()=>{const t=document.documentElement.dataset.theme;return t?t=="dark":matchMedia("(prefers-color-scheme:dark)").matches};
+const Laag=L.GridLayer.extend({createTile(c){
+ const r=Math.min(devicePixelRatio||1,2),el=document.createElement("canvas");el.width=el.height=256*r;const g=el.getContext("2d"),s=2**c.z,ox=c.x*256,oy=c.y*256,D=donker(),z=c.z;g.scale(r,r);g.lineCap=g.lineJoin="round";
+ const zicht=(b,m=12)=>b[2]*s>ox-m&&b[0]*s<ox+256+m&&b[3]*s>oy-m&&b[1]*s<oy+256+m,pad=q=>{q.forEach((p,i)=>g[i?"lineTo":"moveTo"](p[0]*s-ox,p[1]*s-oy))};
+ g.fillStyle=D?"#24231f":"#f3f1ea";g.fillRect(0,0,256,256);
+ for(const[l,k]of[[K.pk,D?"#2c3f2c":"#d3e5c4"],[K.wt,D?"#234257":"#a9d3e8"]]){g.fillStyle=k;for(const f of l)if(zicht(f[0].b)){g.beginPath();for(const h of f){pad(h.q);g.closePath()}g.fill("evenodd")}}
+ const f=2**(Math.max(z,12)-15),br=[7,7,6,5,3.6,3,1,1.6].map(b=>Math.max(b*Math.min(f,8)**.8,.7)),kleur=k=>k<=1?(D?"#77704f":"#ffe684"):k==6?(D?"#4b5a43":"#b9c9aa"):k==7?(D?"#69665d":"#aaa69a"):(D?"#48463f":"#fff"),lijn=(k,rand)=>{g.beginPath();for(const w of K.w)if(w.k==k&&zicht(w.b))pad(w.q);g.lineWidth=br[k]+(rand?1.6:0);g.strokeStyle=rand?(D?"#191814":"#cfcabd"):kleur(k);g.stroke()};
+ const vol=[5,4,3,2,1,0].filter(k=>z>13||k<4);if(z>14)lijn(6);for(const k of vol)if(z>13)lijn(k,1);for(const k of vol)lijn(k);g.setLineDash([7,4]);if(z>12)lijn(7);g.setLineDash([]);
+ g.textAlign="center";g.textBaseline="middle";g.lineWidth=3.5;g.strokeStyle=D?"#24231f":"#fff";
+ for(const l of maakLabels(z)){const x=l.x-ox,y=l.y-oy;if(x<-170||x>426||y<-170||y>426)continue;g.save();g.translate(x,y);g.rotate(l.h);g.font=l.park?"600 14px B,Arial":"600 13px B,Arial";g.fillStyle=l.park?(D?"#a9cf9d":"#2d6130"):(D?"#ded8c6":"#494539");g.strokeText(l.n,0,0);g.fillText(l.n,0,0);g.restore()}
+ return el}});
+async function startKaart(){
+ if(map){map.invalidateSize();return}
+ if(!K){try{const j=await(await fetch("kaart.json")).json();K={x:j.x,y:j.y,pn:j.pn};K.pk=j.parks.map(p=>p.map(pak));K.wt=j.water.map(p=>p.map(pak));K.w=j.roads.map(([k,n,a])=>({k,n,...pak(a)}));try{await document.fonts.load("600 13px B")}catch{}}catch{K=null;status("De kaart laden lukt niet. Controleer je verbinding en tik nog eens op Kaart.");return}}
+ if(map||view!="kaart")return;
+ map=window.kaart=L.map("map",{minZoom:12,maxZoom:19,zoomControl:false,attributionControl:false,maxBounds:[[52.44,13.22],[52.59,13.53]],maxBoundsViscosity:.8}).setView(inStad()?[pos.lat,pos.lon]:[52.523,13.402],15);
+ L.control.zoom({position:"topleft",zoomInTitle:"Inzoomen",zoomOutTitle:"Uitzoomen"}).addTo(map);
+ const laag=new Laag({maxZoom:19,keepBuffer:3}).addTo(map);new MutationObserver(()=>laag.redraw()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>laag.redraw());
+ const zoom=()=>$("map").classList.toggle("ver",map.getZoom()<15);map.on("zoomend",zoom);zoom();map.on("dragstart",()=>volg=false);map.on("click",()=>kies(null));
+ for(const t of T){const m=L.marker([t.lat,t.lon],{title:t.n,alt:t.n,icon:L.divIcon({className:"pin "+t.t,html:`<i>${ic(t.c)}</i>`,iconSize:[30,30]})});m.on("add",()=>{m._icon.style.setProperty("--c",t.c=="h"?"#ffd800":C[t.c][1]);m._icon.style.setProperty("--t",C[t.c][t.c=="h"?1:2])});m.on("click",()=>kies(t.id));pins[t.id]=m}
+ ik=L.marker([pos.lat,pos.lon],{interactive:false,zIndexOffset:900,icon:L.divIcon({className:"ik",iconSize:[22,22]})}).addTo(map);cirkel=L.circle([pos.lat,pos.lon],{radius:0,weight:1,color:"#1473e6",fillOpacity:.12,interactive:false}).addTo(map);
+ werkPins();if(gekozen)kies(gekozen,true)}
+const inStad=()=>pos.lat>52.468&&pos.lat<52.565&&pos.lon>13.265&&pos.lon<13.485;
+function werkPins(){for(const t of T){const m=pins[t.id],z=past(t)||t.id==gekozen;z?m.addTo(map):m.remove();if(z){m._icon.classList.toggle("near",af(t).d<=100);m._icon.classList.toggle("op",t.id==gekozen)}}
+ ik.setLatLng([pos.lat,pos.lon]);cirkel.setLatLng([pos.lat,pos.lon]).setRadius(pos.sim?0:pos.acc||0);if(volg&&inStad())map.panTo([pos.lat,pos.lon])}
+function kies(id,vlieg){gekozen=id;const t=id&&T.find(t=>t.id==id),k=$("kaartje");k.hidden=!t;if(t){const a=af(t);k.style=kl(t);k.innerHTML=`<button class="x" id="dicht" aria-label="Sluiten">×</button>${foto(t)}<p class="tag">${t.j?t.j+". ":""}${soortnaam(t)}, ${fmt(a.d)}</p><h2>${esc(t.n)}</h2><p><b>${esc(t.k)}</b></p><p>${esc(t.m)}${bron(t)}</p><div class="row">${hk(t)}${links(t)}${watch===null?`<button data-sim="${esc(t.id)}">Doe alsof ik hier ben</button>`:""}</div>`;if(map&&vlieg){volg=false;map.setView([t.lat,t.lon],Math.max(map.getZoom(),16),{animate:false});map.panBy([0,Math.min(k.offsetHeight/2,170)],{animate:false})}}if(map)werkPins()}
+/* locatie */
+let klok;const status=t=>{$("status").textContent=t;clearTimeout(klok);klok=setTimeout(()=>$("status").textContent="",6000)},proef=()=>status("Je staat nu zogenaamd bij "+pos.sim+".");
+async function wakker(){try{lock=await navigator.wakeLock?.request("screen")}catch{}}
+function live(zelf){
+ if(watch!==null||!navigator.geolocation)return;volg=true;wakker();
+ watch=navigator.geolocation.watchPosition(p=>{const n={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy},eerst=pos.sim,ver=af(n).d;if(!eerst&&ver<8)return;pos=n;
+  if(eerst){if(gekozen)kies(gekozen);if(map&&inStad()&&!gekozen)map.setView([pos.lat,pos.lon],16)}alles()},
+ e=>{if(e.code==1){navigator.geolocation.clearWatch(watch);watch=null;volg=false;lock?.release?.();lock=null;if(zelf||location.hostname.endsWith("github.io"))status(location.hostname.endsWith("github.io")?"Je locatie staat uit. Sta locatie toe in je browser en tik op Mijn plek.":"Live locatie werkt pas als de app op eigen hosting staat. Tik op een pin en kies ‘Doe alsof ik hier ben’.")}else if(zelf)status("Nog geen GPS-signaal. Ik blijf zoeken; buiten lukt het beter.")},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&watch!==null)wakker()});
+$("hier").onclick=()=>{live(true);volg=true;if(map&&inStad())map.setView([pos.lat,pos.lon],16);else status("Je bent nog buiten de Berlijnse kaart.")};
+$("zoek").oninput=()=>{aantal=16;tekenLijst()};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.v)toon(d.v);
+ else if(d.s||d.c){if(d.s)soort=d.s;else cats.has(d.c)?cats.delete(d.c):cats.add(d.c);zet("soort",soort);zet("cats",[...cats]);const x=$("filter").scrollLeft;tekenFilter();$("filter").scrollLeft=x;alles()}
+ else if(d.hart){hart.has(d.hart)?hart.delete(d.hart):hart.add(d.hart);zet("hart",[...hart]);alles();if(gekozen)kies(gekozen)}
+ else if(d.tip||d.kaart){gekozen=d.tip||d.kaart;toon("kaart");kies(gekozen,true)}
+ else if(d.sim){const t=T.find(t=>t.id==d.sim);pos={lat:t.lat,lon:t.lon,sim:t.n};proef();alles();kies(t.id)}
+ else if(b.id=="toon"){aantal+=30;tekenLijst()}
+ else if(b.id=="dicht")kies(null)});
+tekenFilter();knoppen();
+fetch("tips.json").then(r=>r.json()).then(j=>{const n=new Date(),v=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,0)}-${String(n.getDate()).padStart(2,0)}`;T=j.filter(t=>!t.tot||t.tot>=v);alles();live()}).catch(()=>status("De tips laden lukt niet. Controleer je verbinding en open de app opnieuw."));
+if(location.hostname.endsWith("github.io"))navigator.serviceWorker?.register("sw.js").catch(()=>{});
+}
+</script></body></html>
